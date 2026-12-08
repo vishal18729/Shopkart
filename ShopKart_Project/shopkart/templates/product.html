@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ product['name'] }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <p class="crumbs"><a href="{{ url_for('home') }}">Home</a> / <a href="{{ url_for('home', category=product['category']) }}">{{ product['category'] }}</a> / {{ product['name'] }}</p>
+
+  <div class="detail">
+    <div class="detail-media"><span class="emoji">{{ product['emoji'] }}</span></div>
+
+    <div class="detail-info">
+      <span class="tag">{{ product['category'] }}</span>
+      <h1>{{ product['name'] }}</h1>
+      <p class="price big">₹{{ product['price']|money }}</p>
+      <p class="detail-desc">{{ product['description'] }}</p>
+
+      {% if product['stock'] > 0 %}
+        <p class="stock ok">{{ product['stock'] }} in stock</p>
+        <form class="buy" method="post" action="{{ url_for('cart_add', product_id=product['id']) }}">
+          <label for="qty">Quantity</label>
+          <input id="qty" type="number" name="qty" value="1" min="1" max="{{ product['stock'] }}">
+          <button class="btn primary" type="submit">Add to cart</button>
+        </form>
+        <p class="muted">Free delivery above ₹999 · Cash on delivery available</p>
+      {% else %}
+        <p class="stock out">Out of stock</p>
+        <p class="muted">This product will be restocked soon.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related %}
+    <section class="related">
+      <h2>More in {{ product['category'] }}</h2>
+      <div class="grid">
+        {% for item in related %}
+          <article class="card">
+            <a class="card-media" href="{{ url_for('product_detail', product_id=item['id']) }}">
+              <span class="emoji">{{ item['emoji'] }}</span>
+            </a>
+            <div class="card-body">
+              <h3><a href="{{ url_for('product_detail', product_id=item['id']) }}">{{ item['name'] }}</a></h3>
+              <p class="price">₹{{ item['price']|money }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

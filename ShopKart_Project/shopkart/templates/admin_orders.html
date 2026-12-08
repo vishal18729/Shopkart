@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}All orders{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <a class="crumbs" href="{{ url_for('admin') }}">← Back to dashboard</a>
+  <h1 class="page-title">All orders</h1>
+
+  {% if order_list %}
+    {% for entry in order_list %}
+      <div class="panel order-card">
+        <div class="order-head">
+          <div>
+            <strong>Order #{{ entry['order']['id'] }}</strong>
+            <span class="muted">· {{ entry['order']['customer'] }} · {{ entry['order']['email'] }}</span>
+          </div>
+          <span class="price">₹{{ entry['order']['total']|money }}</span>
+        </div>
+        <ul class="order-items">
+          {% for item in entry['items'] %}
+            <li><span>{{ item['name'] }} × {{ item['qty'] }}</span>
+                <span class="muted">₹{{ (item['price'] * item['qty'])|money }}</span></li>
+          {% endfor %}
+        </ul>
+        <p class="muted small">{{ entry['order']['created_at'] }} · {{ entry['order']['address'] }}</p>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><p>No orders yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

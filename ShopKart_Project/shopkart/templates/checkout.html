@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <h1 class="page-title">Checkout</h1>
+
+  <div class="cart-layout">
+    <form class="panel" method="post" action="{{ url_for('checkout') }}">
+      <h2>Delivery details</h2>
+      <p class="muted">Orders are placed as {{ current_user['name'] }} ({{ current_user['email'] }}).</p>
+      <label for="address">Full address</label>
+      <textarea id="address" name="address" rows="4" required
+                placeholder="House / street, city, state and PIN code"></textarea>
+      <p class="muted small">Payment method: Cash on delivery</p>
+      <button class="btn primary" type="submit">Place order · ₹{{ total|money }}</button>
+    </form>
+
+    <aside class="panel summary">
+      <h2>Your items</h2>
+      {% for item in items %}
+        <div class="sum-row">
+          <span>{{ item['product']['emoji'] }} {{ item['product']['name'] }} × {{ item['qty'] }}</span>
+          <span>₹{{ item['line_total']|money }}</span>
+        </div>
+      {% endfor %}
+      <div class="sum-row total"><span>Total</span><span>₹{{ total|money }}</span></div>
+      <a class="btn wide" href="{{ url_for('cart') }}">Back to cart</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

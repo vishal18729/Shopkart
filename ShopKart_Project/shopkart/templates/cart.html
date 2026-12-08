@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Your cart{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <h1 class="page-title">Your cart</h1>
+
+  {% if items %}
+    <form method="post" action="{{ url_for('cart_update') }}">
+      <div class="cart-layout">
+        <div class="panel">
+          {% for item in items %}
+            <div class="cart-row">
+              <div class="cart-thumb">{{ item['product']['emoji'] }}</div>
+              <div class="cart-name">
+                <a href="{{ url_for('product_detail', product_id=item['product']['id']) }}">{{ item['product']['name'] }}</a>
+                <span class="muted">₹{{ item['product']['price']|money }} each</span>
+              </div>
+              <input class="qty-input" type="number" name="qty_{{ item['product']['id'] }}"
+                     value="{{ item['qty'] }}" min="0" max="{{ item['product']['stock'] }}">
+              <div class="cart-line">₹{{ item['line_total']|money }}</div>
+              <button class="remove" type="submit"
+                      formaction="{{ url_for('cart_remove', product_id=item['product']['id']) }}"
+                      formnovalidate title="Remove">✕</button>
+            </div>
+          {% endfor %}
+          <button class="btn small" type="submit">Update quantities</button>
+        </div>
+
+        <aside class="panel summary">
+          <h2>Order summary</h2>
+          <div class="sum-row"><span>Items</span><span>{{ cart_count }}</span></div>
+          <div class="sum-row"><span>Delivery</span><span>{{ 'Free' if total >= 999 else '₹49.00' }}</span></div>
+          <div class="sum-row total"><span>Total</span><span>₹{{ (total if total >= 999 else total + 49)|money }}</span></div>
+          <a class="btn primary wide" href="{{ url_for('checkout') }}">Proceed to checkout</a>
+          <a class="btn wide" href="{{ url_for('home') }}">Keep shopping</a>
+        </aside>
+      </div>
+    </form>
+  {% else %}
+    <div class="empty">
+      <p>Your cart is empty.</p>
+      <a class="btn primary" href="{{ url_for('home') }}">Browse products</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

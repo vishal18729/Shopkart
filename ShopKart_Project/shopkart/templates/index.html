@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Online store{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <span class="eyebrow">Everything you need, delivered</span>
+      <h1>Small store,<br>honest prices.</h1>
+      <p>Ten hand-picked products across electronics, fashion, books and home.
+         Free delivery on orders above ₹999.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#catalogue">Shop the catalogue</a>
+        {% if not current_user %}<a class="btn" href="{{ url_for('register') }}">Create an account</a>{% endif %}
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="tile t1">🎧</div>
+      <div class="tile t2">👟</div>
+      <div class="tile t3">📘</div>
+      <div class="tile t4">💡</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="catalogue">
+  <div class="catalogue-head">
+    <h2>{% if search %}Results for “{{ search }}”{% elif category %}{{ category }}{% else %}The catalogue{% endif %}</h2>
+    <span class="muted">{{ products|length }} product{{ '' if products|length == 1 else 's' }}</span>
+  </div>
+
+  <div class="pills">
+    <a class="pill {{ 'active' if not category }}" href="{{ url_for('home', q=search) }}">All</a>
+    {% for item in categories %}
+      <a class="pill {{ 'active' if category == item }}"
+         href="{{ url_for('home', category=item, q=search) }}">{{ item }}</a>
+    {% endfor %}
+  </div>
+
+  {% if products %}
+    <div class="grid">
+      {% for product in products %}
+        <article class="card">
+          <a class="card-media" href="{{ url_for('product_detail', product_id=product['id']) }}">
+            <span class="emoji">{{ product['emoji'] }}</span>
+          </a>
+          <div class="card-body">
+            <span class="tag">{{ product['category'] }}</span>
+            <h3><a href="{{ url_for('product_detail', product_id=product['id']) }}">{{ product['name'] }}</a></h3>
+            <p class="desc">{{ product['description'] }}</p>
+            <div class="card-foot">
+              <span class="price">₹{{ product['price']|money }}</span>
+              {% if product['stock'] > 0 %}
+                <form method="post" action="{{ url_for('cart_add', product_id=product['id']) }}">
+                  <input type="hidden" name="qty" value="1">
+                  <button class="btn small primary" type="submit">Add to cart</button>
+                </form>
+              {% else %}
+                <span class="out">Out of stock</span>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <p>No products match your search.</p>
+      <a class="btn" href="{{ url_for('home') }}">Show everything</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ShopKart{% endblock %} · ShopKart</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="{{ url_for('home') }}">Shop<span>Kart</span></a>
+
+    <form class="search" action="{{ url_for('home') }}" method="get">
+      <input type="text" name="q" placeholder="Search products…" value="{{ request.args.get('q', '') }}">
+      <button type="submit">Search</button>
+    </form>
+
+    <nav class="nav">
+      {% if current_user %}
+        <a href="{{ url_for('orders') }}">My orders</a>
+        {% if current_user['is_admin'] %}<a href="{{ url_for('admin') }}">Admin</a>{% endif %}
+        <a class="ghost" href="{{ url_for('logout') }}">Sign out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a class="ghost" href="{{ url_for('register') }}">Register</a>
+      {% endif %}
+      <a class="cart-link" href="{{ url_for('cart') }}">Cart{% if cart_count %} <b>{{ cart_count }}</b>{% endif %}</a>
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="wrap flash-wrap">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">ShopKart · Class 12 Computer Science project · Python + SQL · {{ year }}</div>
+</footer>
+
+</body>
+</html>

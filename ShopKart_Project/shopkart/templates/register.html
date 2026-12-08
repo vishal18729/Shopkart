@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block content %}
+<div class="wrap narrow">
+  <div class="panel auth">
+    <h1>Create your account</h1>
+    <p class="muted">It takes ten seconds and saves your order history.</p>
+
+    <form method="post">
+      <label for="name">Full name</label>
+      <input id="name" type="text" name="name" required autocomplete="name">
+
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" required autocomplete="email">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" required minlength="6" autocomplete="new-password">
+      <p class="muted small">At least 6 characters.</p>
+
+      <button class="btn primary wide" type="submit">Create account</button>
+    </form>
+
+    <p class="muted small">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}
